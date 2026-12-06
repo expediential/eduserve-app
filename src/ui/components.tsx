@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useContext } from 'react';
+import { HeaderShownContext } from '@react-navigation/elements';
 import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from './theme';
-export function Screen({ children }: { children?: React.ReactNode }) { const { colors } = useTheme(); return <SafeAreaView edges={['top', 'left', 'right']} style={[styles.screen, { backgroundColor: colors.bg }]}>{children}</SafeAreaView>; }
+export function Screen({ children }: { children?: React.ReactNode }) { const { colors } = useTheme(); const headerShown = useContext(HeaderShownContext); return <SafeAreaView edges={headerShown ? ['bottom', 'left', 'right'] : ['top', 'left', 'right']} style={[styles.screen, { backgroundColor: colors.bg }]}>{children}</SafeAreaView>; }
 export function Card({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) { const { colors } = useTheme(); return <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, style]}>{children}</View>; }
 export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) { const { colors } = useTheme(); return <View style={styles.sectionTitle}><Text style={[styles.sectionText, { color: colors.text }]}>{title}</Text>{action && <Pressable accessibilityRole="button" accessibilityLabel={`${action}: ${title}`} hitSlop={8} onPress={onAction}><Text style={{ color: colors.accent, fontWeight: '700' }}>{action}</Text></Pressable>}</View>; }
 export function Badge({ label, tone = 'neutral' }: { label: string; tone?: 'neutral' | 'good' | 'warning' | 'danger' }) { const { colors } = useTheme(); const color = tone === 'good' ? colors.positive : tone === 'warning' ? colors.warning : tone === 'danger' ? colors.danger : colors.accent; return <View style={[styles.badge, { backgroundColor: color + '18' }]}><Text style={{ color, fontSize: 11, fontWeight: '800', letterSpacing: .4 }}>{label}</Text></View>; }

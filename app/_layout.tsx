@@ -8,11 +8,16 @@ import { ThemeProvider, useTheme } from '@/src/ui/theme';
 import { StudentSnapshotProvider } from '@/src/ui/useStudentData';
 
 function RootNavigator() {
-  const { scheme } = useTheme();
+  const { scheme, colors } = useTheme();
   const { session } = useAuth();
   return <StudentSnapshotProvider>
     <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={({ route }) => ({
+      headerShown: !['login', 'campus', '(tabs)'].includes(route.name),
+      headerTitle: '', headerBackButtonDisplayMode: 'minimal',
+      headerTintColor: colors.accent, headerStyle: { backgroundColor: colors.bg }, headerShadowVisible: false,
+      contentStyle: { backgroundColor: colors.bg },
+    })}>
       <Stack.Protected guard={!session}><Stack.Screen name="login" /></Stack.Protected>
       <Stack.Protected guard={session?.mode === 'campus'}><Stack.Screen name="campus" /></Stack.Protected>
       <Stack.Protected guard={session?.mode === 'demo'}>
