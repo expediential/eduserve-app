@@ -6,6 +6,10 @@
   "build": {
     "preview": {
       "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "796729402580-dv1vi06vhajbtlmuos54s76ufosh0oiv.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "796729402580-lkpfrme738b44ksi98s161nhvuqga0vj.apps.googleusercontent.com"
+      },
       "android": {
         "buildType": "apk"
       }

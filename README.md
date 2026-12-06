@@ -14,9 +14,9 @@
 
 ## Sign-in status
 
-The application includes a **development-only demo sign-in** so the protected app flow can be exercised without collecting university credentials. It opens the fictional James Martin data already packaged with the application; an email and a password of four or more characters work locally and are not transmitted or retained.
+Open the fictional student workspace in one tap, or enable device unlock on a supported phone. Device unlock applies after signing out or restarting. The app stores only the lock preference in secure storage.
 
-This is not EduServe sign-in. Real sign-in needs a university-authorized identity provider, backend session storage, server-side token handling, account recovery, rate limits, and a privacy review. The typed `/api/auth/login` contract exists as the integration boundary, but intentionally returns `501` until that authorization exists.
+The preview APK offers native Google sign-in for Karunya Workspace accounts. It displays the verified email on a dedicated campus account screen. Open the official EduServe student portal from the app to access academic records. An HTTPS FastAPI service can optionally handle server-side token verification. See [campus account setup](backend/README.md).
 
 ## Run the mobile app
 
@@ -66,4 +66,4 @@ The app uses a single in-memory student snapshot for all screens, so Home, atten
 
 ## Limitations
 
-There is no real authentication, payments, digital-ID verification, LLM connection, database, or EduServe integration in this development build. These require university authorization and production infrastructure.
+Live academic records require an authorized EduServe data provider. Payments and official digital IDs are handled by the university.

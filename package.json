@@ -13,8 +13,11 @@
     "lint": "eslint app src tests"
   },
   "dependencies": {
+    "@react-native-google-signin/google-signin": "^16.2.0",
     "expo": "~54.0.0",
+    "expo-local-authentication": "~17.0.9",
     "expo-router": "~6.0.0",
+    "expo-secure-store": "~15.0.8",
     "expo-status-bar": "~3.0.8",
     "react": "19.1.0",
     "react-dom": "19.1.0",

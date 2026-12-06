@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { Stack, type Href, useRouter, useSegments } from 'expo-router';
+import React from 'react';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -7,28 +7,32 @@ import { AuthProvider, useAuth } from '@/src/services/authProvider';
 import { ThemeProvider, useTheme } from '@/src/ui/theme';
 import { StudentSnapshotProvider } from '@/src/ui/useStudentData';
 
-/** Navigation mounts before redirects run; Android can otherwise show a blank screen. */
-function AuthGate() {
-  const { session } = useAuth();
-  const router = useRouter();
-  const segments = useSegments();
-  const isOnLogin = segments[0] === 'login';
-
-  useEffect(() => {
-    if (!segments.length) return;
-    if (!session && !isOnLogin) router.replace('/login' as Href);
-    if (session && isOnLogin) router.replace('/' as Href);
-  }, [isOnLogin, router, segments.length, session]);
-
-  return null;
-}
-
 function RootNavigator() {
   const { scheme } = useTheme();
+  const { session } = useAuth();
   return <StudentSnapshotProvider>
     <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-    <Stack initialRouteName="login" screenOptions={{ headerShown: false }} />
-    <AuthGate />
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={!session}><Stack.Screen name="login" /></Stack.Protected>
+      <Stack.Protected guard={session?.mode === 'campus'}><Stack.Screen name="campus" /></Stack.Protected>
+      <Stack.Protected guard={session?.mode === 'demo'}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="assistant" />
+        <Stack.Screen name="assignments" />
+        <Stack.Screen name="attendance" />
+        <Stack.Screen name="calendar" />
+        <Stack.Screen name="courses" />
+        <Stack.Screen name="events" />
+        <Stack.Screen name="exams" />
+        <Stack.Screen name="fees" />
+        <Stack.Screen name="marks" />
+        <Stack.Screen name="profile" />
+        <Stack.Screen name="results" />
+        <Stack.Screen name="search" />
+        <Stack.Screen name="settings" />
+        <Stack.Screen name="student-id" />
+      </Stack.Protected>
+    </Stack>
   </StudentSnapshotProvider>;
 }
 

@@ -1,35 +1,59 @@
-import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/src/services/authProvider';
 import { Screen } from '@/src/ui/components';
 import { useTheme } from '@/src/ui/theme';
+import { mockStudentData } from '@/src/data/mockStudentProvider';
+import { campusSignInAvailable } from '@/src/services/campusAccount';
+import { PortalButton } from '@/src/ui/PortalButton';
 
 export default function LoginScreen() {
-  const { colors } = useTheme();
-  const { signInDemo, isSigningIn } = useAuth();
-  const [email, setEmail] = useState('james.martin@example.test');
-  const [password, setPassword] = useState('demo1234');
-  const [error, setError] = useState<string>();
-  const signIn = async () => {
-    try { setError(undefined); await signInDemo(email, password); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : 'Unable to sign in.'); }
-  };
-  return <Screen><ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-    <View style={[s.mark, { backgroundColor: colors.accentSoft }]}><Text style={[s.markText, { color: colors.accent }]}>K</Text></View>
-    <Text style={[s.brand, { color: colors.text }]}>KARUNYA ONE</Text>
-    <Text style={[s.title, { color: colors.text }]}>Everything Karunya.{`\n`}One place.</Text>
-    <Text style={[s.sub, { color: colors.muted }]}>Sign in to open your student workspace.</Text>
-    <View style={s.form}>
-      <Text style={[s.label, { color: colors.text }]}>EMAIL</Text>
-      <TextInput value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" placeholder="name@example.com" placeholderTextColor={colors.muted} style={[s.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]} accessibilityLabel="Email" />
-      <Text style={[s.label, { color: colors.text, marginTop: 18 }]}>PASSWORD</Text>
-      <TextInput value={password} onChangeText={setPassword} autoComplete="password" secureTextEntry placeholder="At least 4 characters" placeholderTextColor={colors.muted} style={[s.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]} accessibilityLabel="Password" />
-      {error && <Text style={{ color: colors.danger, marginTop: 10, lineHeight: 19 }}>{error}</Text>}
-      <Pressable onPress={signIn} disabled={isSigningIn} style={({ pressed }) => [s.button, { backgroundColor: colors.accent, opacity: pressed || isSigningIn ? .72 : 1 }]} accessibilityRole="button">
-        {isSigningIn ? <ActivityIndicator color="#FFF" /> : <Text style={s.buttonText}>Continue to demo</Text>}
-      </Pressable>
+  const { colors, scheme } = useTheme();
+  const { ready, busy, locked, enter, enterCampus, error } = useAuth();
+  const disabled = busy || !ready;
+  return <Screen><ScrollView contentContainerStyle={s.page}>
+    <Text style={[s.brand, { color: colors.accent }]}>KARUNYA ONE</Text>
+    <View style={s.intro}>
+      <Text accessibilityRole="header" style={[s.heading, { color: colors.text }]}>
+        Welcome to Karunya One
+      </Text>
+      <Text style={[s.body, { color: colors.muted }]}>Choose how you want to access your workspace.</Text>
     </View>
-    <View style={[s.notice, { borderColor: colors.border, backgroundColor: colors.elevated }]}><Text style={{ color: colors.text, fontWeight: '800' }}>Development sign-in</Text><Text style={{ color: colors.muted, marginTop: 5, lineHeight: 19 }}>This opens fictional demo data only. It does not connect to EduServe, submit your password, or verify university identity.</Text></View>
+    <View style={[s.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <Text accessibilityRole="header" style={[s.name, { color: colors.text }]}>University account</Text>
+      <Text style={[s.body, { color: colors.muted }]}>
+        {campusSignInAvailable ? 'Verify your college Google account to open your campus profile.' :
+          'Sign in to EduServe in your browser for your own attendance, marks and fees.'}
+      </Text>
+      {campusSignInAvailable && <Pressable accessibilityRole="button" accessibilityState={{ disabled, busy }} disabled={disabled}
+        onPress={() => void enterCampus()} style={({ pressed }) => [s.primary, { backgroundColor: colors.accent, opacity: pressed || disabled ? 0.7 : 1 }]}>
+        <Text style={[s.action, { color: scheme === 'dark' ? colors.bg : '#fff' }]}>Sign in with Google</Text>
+      </Pressable>}
+      <PortalButton />
+    </View>
+    {!!error && <Text accessibilityRole="alert" style={[s.body, { color: colors.danger }]}>{error}</Text>}
+    <View style={[s.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <Text accessibilityRole="header" style={[s.name, { color: colors.text }]}>Explore the demo</Text>
+      <Text style={[s.body, { color: colors.muted }]}>Try the timetable and attendance tools with a fictional student profile for {mockStudentData.profile.name}.</Text>
+      <Pressable accessibilityRole="button" accessibilityState={{ disabled, busy }} disabled={disabled} onPress={() => void enter()}
+        style={({ pressed }) => [s.primary, { backgroundColor: colors.accent, opacity: pressed || disabled ? 0.7 : 1 }]}>
+        {disabled ? <ActivityIndicator accessibilityLabel="Preparing workspace" color={scheme === 'dark' ? colors.bg : '#fff'} /> :
+          <Text style={[s.action, { color: scheme === 'dark' ? colors.bg : '#fff' }]}>{locked ? 'Unlock workspace' : 'Open demo workspace'}</Text>}
+      </Pressable>
+      {!locked && Platform.OS !== 'web' && <Pressable accessibilityRole="button" disabled={disabled} onPress={() => void enter(true)} style={s.secondary}>
+        <Text style={[s.action, { color: colors.accent }]}>Enable device unlock</Text>
+      </Pressable>}
+    </View>
   </ScrollView></Screen>;
 }
-const s = StyleSheet.create({ content: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 72, paddingBottom: 36 }, mark: { height: 52, width: 52, borderRadius: 15, alignItems: 'center', justifyContent: 'center' }, markText: { fontSize: 26, fontWeight: '900' }, brand: { fontSize: 12, fontWeight: '900', letterSpacing: 1.3, marginTop: 27 }, title: { fontSize: 34, lineHeight: 40, fontWeight: '900', letterSpacing: -1.1, marginTop: 12 }, sub: { marginTop: 11, fontSize: 15, lineHeight: 21 }, form: { marginTop: 36 }, label: { fontSize: 11, fontWeight: '900', letterSpacing: .8, marginBottom: 8 }, input: { height: 52, paddingHorizontal: 14, borderWidth: 1, borderRadius: 13, fontSize: 16 }, button: { height: 53, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginTop: 25 }, buttonText: { color: '#FFF', fontWeight: '900', fontSize: 16 }, notice: { marginTop: 'auto', borderWidth: 1, borderRadius: 14, padding: 15 } });
+const s = StyleSheet.create({
+  page: { flexGrow: 1, paddingHorizontal: 24, paddingVertical: 36, gap: 24 },
+  brand: { fontSize: 12, fontWeight: '800', letterSpacing: 1.5 },
+  intro: { marginTop: 28, gap: 10 },
+  heading: { fontSize: 34, fontWeight: '800', letterSpacing: -1 },
+  body: { fontSize: 15, lineHeight: 22 },
+  card: { borderWidth: 1, borderRadius: 18, padding: 20, gap: 8 },
+  name: { fontSize: 23, fontWeight: '700', marginTop: 6 },
+  primary: { minHeight: 52, marginTop: 16, padding: 12, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  secondary: { minHeight: 48, justifyContent: 'center', alignItems: 'center' },
+  action: { fontSize: 16, fontWeight: '700', textAlign: 'center' },
+});
