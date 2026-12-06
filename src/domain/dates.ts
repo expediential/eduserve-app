@@ -5,20 +5,19 @@ export function formatDate(value: string, options: Intl.DateTimeFormatOptions = 
 }
 
 export function formatDueDate(value: string) {
-  const target = demoDate(value);
-  const today = new Date();
-  today.setHours(12, 0, 0, 0);
-  const difference = Math.round((target.getTime() - today.getTime()) / 86_400_000);
+  const difference = daysUntil(value);
   if (difference === 0) return 'Due today';
   if (difference === 1) return 'Due tomorrow';
+  if (difference === -1) return '1 day overdue';
   if (difference < 0) return `${Math.abs(difference)} days overdue`;
   return `Due ${formatDate(value, { day: 'numeric', month: 'short' })}`;
 }
 
 export function daysUntil(value: string) {
   const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return Math.ceil((demoDate(value).getTime() - today.getTime()) / 86_400_000);
+  const target = demoDate(value);
+  const midnightUTC = (day: Date) => Date.UTC(day.getFullYear(), day.getMonth(), day.getDate());
+  return (midnightUTC(target) - midnightUTC(today)) / 86_400_000;
 }
 
 export function examCountdown(value: string) {
