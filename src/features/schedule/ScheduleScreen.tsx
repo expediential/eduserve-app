@@ -1,2 +1,47 @@
-import React from 'react'; import { ScrollView, StyleSheet, Text, View } from 'react-native'; import { Badge, Card, Screen, SectionTitle, styles } from '@/src/ui/components'; import { useStudentData } from '@/src/ui/useStudentData'; import { useTheme } from '@/src/ui/theme';
-export function ScheduleScreen(){const{data}=useStudentData();const{colors}=useTheme();if(!data)return <Screen/>;return <Screen><ScrollView contentContainerStyle={styles.content}><Text style={[s.title,{color:colors.text}]}>Schedule</Text><Text style={{color:colors.muted}}>Monday, September 29</Text><View style={s.days}>{['Mon','Tue','Wed','Thu','Fri'].map((d,i)=><View key={d} style={[s.day,i===0&&{backgroundColor:colors.accent}]}><Text style={{color:i===0?'#FFF':colors.muted,fontWeight:'800'}}>{d}</Text><Text style={{color:i===0?'#FFF':colors.text,fontWeight:'900',marginTop:5}}>{29+i}</Text></View>)}</View><SectionTitle title="Today"/><Card>{data.timetable.filter(t=>t.day===1).map((t,i)=>{const c=data.courses.find(c=>c.id===t.courseId)!;return <View key={t.id} style={s.entry}><Text style={{color:colors.muted,fontSize:12,width:56}}>{t.start}</Text><View style={[s.bar,{backgroundColor:c.color}]}/><View style={{flex:1}}><Text style={[s.name,{color:colors.text}]}>{c.name}</Text><Text style={{color:colors.muted,fontSize:13,marginTop:3}}>{c.faculty} · {c.room}</Text><View style={{marginTop:8}}><Badge label={t.type.toUpperCase()}/></View></View></View>})}</Card><SectionTitle title="Coming up"/><Card><Text style={{color:colors.text,fontWeight:'800'}}>Internal examination · Linear Algebra</Text><Text style={{color:colors.muted,marginTop:5}}>October 15 · 9:30 AM · CTC III Hall 2</Text></Card></ScrollView></Screen>};const s=StyleSheet.create({title:{fontSize:30,fontWeight:'900',letterSpacing:-.8,paddingTop:19},days:{flexDirection:'row',justifyContent:'space-between',marginTop:24},day:{width:51,height:61,borderRadius:13,alignItems:'center',justifyContent:'center'},entry:{flexDirection:'row',minHeight:94,paddingVertical:13},bar:{width:3,borderRadius:2,marginRight:12},name:{fontWeight:'800',fontSize:16}});
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Card, EmptyState, ErrorState, LoadingState, Screen, SectionTitle, styles } from '@/src/ui/components';
+import { dayName } from '@/src/domain/dates';
+import { useStudentData } from '@/src/ui/useStudentData';
+import { useTheme } from '@/src/ui/theme';
+
+export function ScheduleScreen() {
+  const { colors } = useTheme();
+  const { data, loading, error, reload } = useStudentData();
+  const today = new Date().getDay();
+  const [day, setDay] = useState(today);
+  if (loading) return <LoadingState label="Loading timetable…" />;
+  if (error || !data) return <ErrorState onRetry={reload} />;
+  const entries = data.timetable.filter(entry => entry.day === day).sort((a, b) => a.start.localeCompare(b.start));
+  return <Screen><ScrollView contentContainerStyle={styles.content}>
+    <Text accessibilityRole="header" style={[s.title, { color: colors.text }]}>Timetable</Text>
+    <Text style={{ color: colors.muted }}>Weekly teaching schedule · Semester {data.profile.semester}</Text>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.days}>
+      {[1, 2, 3, 4, 5, 6, 0].map(value => <Pressable key={value} onPress={() => setDay(value)} accessibilityRole="button"
+        accessibilityLabel={dayName(value)} accessibilityState={{ selected: value === day }}
+        style={[s.day, { backgroundColor: value === day ? colors.accentSoft : colors.surface, borderColor: value === day ? colors.accent : colors.border }]}>
+        <Text style={{ color: value === day ? colors.accent : colors.text, fontWeight: '700' }}>{dayName(value).slice(0, 3)}</Text>
+      </Pressable>)}
+    </ScrollView>
+    <SectionTitle title={dayName(day) + (day === today ? ' · Today' : '')} />
+    {entries.length === 0 && <EmptyState title="No classes scheduled" detail="Select another day to see its timetable." />}
+    {entries.map(entry => {
+      const course = data.courses.find(item => item.id === entry.courseId);
+      return <Card key={entry.id} style={s.classCard}>
+        <View style={[s.time, { borderLeftColor: colors.accent }]}>
+          <Text style={{ color: colors.accent, fontWeight: '700' }}>{entry.start} – {entry.end} · {entry.type}</Text>
+          <Text style={[s.subject, { color: colors.text }]}>{course?.name ?? entry.courseId}</Text>
+          <Text style={{ color: colors.muted }}>{[course?.room, course?.faculty].filter(Boolean).join(' · ')}</Text>
+        </View>
+      </Card>;
+    })}
+  </ScrollView></Screen>;
+}
+const s = StyleSheet.create({
+  title: { fontSize: 30, fontWeight: '800', marginTop: 20, marginBottom: 6 },
+  days: { gap: 8, paddingTop: 22 },
+  day: { minHeight: 46, minWidth: 50, paddingHorizontal: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
+  classCard: { marginBottom: 10 },
+  time: { paddingLeft: 12, borderLeftWidth: 3, gap: 5 },
+  subject: { fontSize: 18, fontWeight: '700' },
+});
