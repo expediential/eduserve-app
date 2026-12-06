@@ -2,6 +2,7 @@ import React from 'react';
 import { router, type Href } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { attendancePercentage, assessmentPercentage } from '@/src/domain/academic';
+import { examSchedule } from '@/src/domain/exams';
 import { currentAcademicDay, examCountdown, formatDueDate } from '@/src/domain/dates';
 import { Badge, Card, ErrorState, ListRow, LoadingState, Screen, SectionTitle, styles } from '@/src/ui/components';
 import { useStudentData } from '@/src/ui/useStudentData';
@@ -29,7 +30,7 @@ export function DashboardScreen() {
   const performance = assessmentPercentage(data.marks.flatMap((item) => item.assessments));
   const attendanceRisk = [...data.attendance].sort((a, b) => attendancePercentage(a.present, a.total) - attendancePercentage(b.present, b.total))[0];
   const riskCourse = data.courses.find((course) => course.id === attendanceRisk.courseId)!;
-  const nextExam = data.exams[0];
+  const nextExam = examSchedule(data.exams).upcoming[0];
   const nextAssignment = [...data.assignments].filter((item) => item.status === 'pending').sort((a, b) => a.due.localeCompare(b.due))[0];
   const nextCourse = nextClass && data.courses.find((course) => course.id === nextClass.entry.courseId);
   return <Screen><ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>

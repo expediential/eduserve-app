@@ -1,2 +1,30 @@
-import React from 'react'; import { ScrollView, StyleSheet, Text, View } from 'react-native'; import { Badge, Card, Screen, styles } from '@/src/ui/components'; import { useStudentData } from '@/src/ui/useStudentData'; import { useTheme } from '@/src/ui/theme';
-export default function Exams(){const{data}=useStudentData();const{colors}=useTheme();if(!data)return <Screen/>;return <Screen><ScrollView contentContainerStyle={styles.content}><Text style={[s.title,{color:colors.text}]}>Examinations</Text><Text style={{color:colors.muted}}>Your upcoming assessment schedule.</Text><Card style={[s.callout,{backgroundColor:colors.accent,borderColor:colors.accent}]}><Text style={{color:'#DCE4FF',fontWeight:'800',fontSize:11,letterSpacing:1}}>NEXT EXAM</Text><Text style={{color:'#FFF',fontSize:22,fontWeight:'900',marginTop:9}}>Linear Algebra</Text><Text style={{color:'#E7EBFF',marginTop:4}}>16 days remaining · October 15</Text></Card>{data.exams.map(e=>{const c=data.courses.find(c=>c.id===e.courseId)!;return <Card key={e.id} style={{marginTop:12}}><View style={{flexDirection:'row',justifyContent:'space-between'}}><View><Text style={{color:colors.text,fontWeight:'900',fontSize:16}}>{c.name}</Text><Text style={{color:colors.muted,marginTop:4}}>{e.date} · {e.time}</Text></View><Badge label={e.type.toUpperCase()}/></View><View style={s.meta}><Text style={{color:colors.muted}}>Venue</Text><Text style={{color:colors.text,fontWeight:'700'}}>{e.venue}</Text></View><View style={s.meta}><Text style={{color:colors.muted}}>Seat</Text><Text style={{color:colors.text,fontWeight:'700'}}>{e.seat}</Text></View></Card>})}</ScrollView></Screen>};const s=StyleSheet.create({title:{fontSize:30,fontWeight:'900',letterSpacing:-.8,paddingTop:19},callout:{marginTop:21,padding:20},meta:{flexDirection:'row',justifyContent:'space-between',marginTop:13}});
+import { Fragment } from 'react';
+import { ScrollView, Text } from 'react-native';
+import { examSchedule } from '@/src/domain/exams';
+import { examCountdown, formatDate } from '@/src/domain/dates';
+import { Card, EmptyState, ErrorState, LoadingState, Screen, SectionTitle, styles } from '@/src/ui/components';
+import { useStudentData } from '@/src/ui/useStudentData';
+import { useTheme } from '@/src/ui/theme';
+
+export default function Exams() {
+  const { data, loading, error, reload } = useStudentData();
+  const { colors } = useTheme();
+  if (loading) return <LoadingState label="Loading examinations…" />;
+  if (!data || error) return <ErrorState onRetry={reload} />;
+  const { upcoming, past } = examSchedule(data.exams);
+  return <Screen><ScrollView contentContainerStyle={styles.content}>
+    <Text accessibilityRole="header" style={{ color: colors.text, fontSize: 30, fontWeight: '800', marginTop: 20 }}>Examinations</Text>
+    {['Upcoming', 'Past'].map(section => {
+      const entries = section === 'Upcoming' ? upcoming : past;
+      if (section === 'Past' && !entries.length) return null;
+      return <Fragment key={section}><SectionTitle title={section} />{entries.length === 0 &&
+          <EmptyState title="No upcoming exams" detail="Your recorded exam schedule is up to date with this snapshot." />}
+          {entries.map(exam => <Card key={exam.id} style={{ marginBottom: 12, gap: 6 }}>
+            <Text style={{ color: colors.accent, fontWeight: '700' }}>{exam.type} · {section === 'Upcoming' ? examCountdown(exam.date) : formatDate(exam.date)}</Text>
+            <Text style={{ color: colors.text, fontSize: 18, fontWeight: '800' }}>{data.courses.find(course => course.id === exam.courseId)?.name ?? exam.courseId}</Text>
+            <Text style={{ color: colors.text }}>{section === 'Upcoming' ? formatDate(exam.date) + ' · ' : ''}{exam.time}</Text>
+            <Text style={{ color: colors.muted }}>{exam.venue} · Seat {exam.seat}</Text>
+          </Card>)}</Fragment>;
+    })}
+  </ScrollView></Screen>;
+}
