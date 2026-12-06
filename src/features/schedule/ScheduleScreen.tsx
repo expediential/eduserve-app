@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Card, EmptyState, ErrorState, LoadingState, Screen, SectionTitle, styles } from '@/src/ui/components';
+import { classesOnDay } from '@/src/domain/timetable';
 import { dayName } from '@/src/domain/dates';
 import { useStudentData } from '@/src/ui/useStudentData';
 import { useTheme } from '@/src/ui/theme';
@@ -12,7 +13,7 @@ export function ScheduleScreen() {
   const [day, setDay] = useState(today);
   if (loading) return <LoadingState label="Loading timetable…" />;
   if (error || !data) return <ErrorState onRetry={reload} />;
-  const entries = data.timetable.filter(entry => entry.day === day).sort((a, b) => a.start.localeCompare(b.start));
+  const entries = classesOnDay(data.timetable, day);
   return <Screen><ScrollView contentContainerStyle={styles.content}>
     <Text accessibilityRole="header" style={[s.title, { color: colors.text }]}>Timetable</Text>
     <Text style={{ color: colors.muted }}>Weekly teaching schedule · Semester {data.profile.semester}</Text>

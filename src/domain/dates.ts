@@ -29,8 +29,7 @@ export function examCountdown(value: string) {
 }
 
 export function currentAcademicDay() {
-  const day = new Date().getDay();
-  return day >= 1 && day <= 5 ? day : 1;
+  return new Date().getDay();
 }
 
 export function dayName(day: number) { return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][day] ?? 'Schedule'; }
