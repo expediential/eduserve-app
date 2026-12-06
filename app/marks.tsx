@@ -1,2 +1,59 @@
-import React, { useState } from 'react'; import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'; import { assessmentPercentage, markTarget } from '@/src/domain/academic'; import { Card, ErrorState, LoadingState, Screen, SectionTitle, styles } from '@/src/ui/components'; import { useStudentData } from '@/src/ui/useStudentData'; import { useTheme } from '@/src/ui/theme';
-export default function Marks(){const{data,error,loading,reload}=useStudentData();const{colors}=useTheme();const[target,setTarget]=useState('80');if(loading)return <LoadingState/>;if(error||!data)return <ErrorState onRetry={()=>void reload()}/>;const linear=data.marks.find((item)=>item.courseId==='math')!;const score=linear.assessments.reduce((sum,item)=>sum+item.score,0),maximum=linear.assessments.reduce((sum,item)=>sum+item.max,0),goal=Math.max(0,Math.min(100,Number(target)||0)),result=markTarget(score,maximum,25,goal);return <Screen><ScrollView contentContainerStyle={styles.content}><Text style={[s.title,{color:colors.text}]}>Marks</Text><Text style={{color:colors.muted}}>Scores are shown exactly as recorded in this development snapshot.</Text>{data.marks.map(m=>{const c=data.courses.find(c=>c.id===m.courseId)!;const total=m.assessments.reduce((x,a)=>x+a.score,0), max=m.assessments.reduce((x,a)=>x+a.max,0);return <Card key={m.courseId} style={{marginTop:16}}><View style={{flexDirection:'row',justifyContent:'space-between'}}><Text style={{color:colors.text,fontSize:16,fontWeight:'900'}}>{c.name}</Text><Text style={{color:colors.accent,fontSize:18,fontWeight:'900'}}>{assessmentPercentage(m.assessments)}%</Text></View>{m.assessments.map(a=><View key={a.name} style={s.mark}><Text style={{color:colors.muted}}>{a.name}</Text><Text style={{color:colors.text,fontWeight:'800'}}>{a.score} / {a.max}</Text></View>)}<Text style={{color:colors.muted,fontSize:12,marginTop:10}}>Recorded total: {total} / {max}</Text></Card>})}<SectionTitle title="Target calculator"/><Card><Text style={{color:colors.text,fontWeight:'800'}}>What do I need on the next 25-mark assessment?</Text><View style={s.calc}><TextInput value={target} onChangeText={setTarget} keyboardType="numeric" accessibilityLabel="Target percentage" style={[s.input,{color:colors.text,backgroundColor:colors.elevated}]} /><Text style={{color:colors.muted}}>target %</Text></View><Text style={{color:colors.muted,lineHeight:20}}>{result.achievable?<>For Linear Algebra, you need <Text style={{color:colors.text,fontWeight:'900'}}>{result.needed} / 25</Text> to reach {goal}% across recorded work plus the next assessment.</>:<>A {goal}% target is <Text style={{color:colors.text,fontWeight:'900'}}>not reachable</Text> with one remaining 25-mark assessment. This calculator does not invent a passing estimate.</>}</Text></Card></ScrollView></Screen>};const s=StyleSheet.create({title:{fontSize:30,fontWeight:'900',letterSpacing:-.8,paddingTop:19},mark:{flexDirection:'row',justifyContent:'space-between',paddingTop:12},calc:{flexDirection:'row',alignItems:'center',gap:9,marginVertical:14},input:{width:68,height:40,borderRadius:10,textAlign:'center',fontWeight:'800'}});
+import { useState } from 'react';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { assessmentPercentage, markTarget } from '@/src/domain/academic';
+import { Card, EmptyState, ErrorState, LoadingState, Screen, SectionTitle, styles } from '@/src/ui/components';
+import { useStudentData } from '@/src/ui/useStudentData';
+import { useTheme } from '@/src/ui/theme';
+
+export default function Marks() {
+  const { data, error, loading, reload } = useStudentData();
+  const { colors } = useTheme();
+  const [target, setTarget] = useState('80');
+  const [maximum, setMaximum] = useState('25');
+  const [selection, setSelection] = useState('');
+  if (loading) return <LoadingState />;
+  if (error || !data) return <ErrorState onRetry={reload} />;
+  const records = data.marks.filter(record => record.assessments.length > 0);
+  const selected = records.find(record => record.courseId === selection) ?? records[0];
+  const courseName = (id: string) => data.courses.find(course => course.id === id)?.name ?? id;
+  const goal = Number(target);
+  const future = Number(maximum);
+  const valid = target.trim() !== '' && Number.isFinite(goal) && goal >= 0 && goal <= 100 &&
+    Number.isSafeInteger(future) && future > 0;
+  const result = selected && valid ? markTarget(
+    selected.assessments.reduce((sum, item) => sum + item.score, 0),
+    selected.assessments.reduce((sum, item) => sum + item.max, 0), future, goal
+  ) : null;
+  return <Screen><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+    <Text accessibilityRole="header" style={{ color: colors.text, fontSize: 30, fontWeight: '800', marginTop: 20 }}>Marks</Text>
+    {!records.length && <EmptyState title="No assessments recorded" detail="Your scores will appear when a subject has graded work." />}
+    {records.map(record => <Card key={record.courseId} style={{ marginTop: 14, gap: 8 }}>
+      <Text style={{ color: colors.text, fontWeight: '800', fontSize: 17 }}>{courseName(record.courseId)} · {assessmentPercentage(record.assessments)}%</Text>
+      {record.assessments.map((item, index) => <View key={index} style={{ flexDirection: 'row', gap: 12 }}>
+        <Text style={{ color: colors.muted, flex: 1 }}>{item.name}</Text>
+        <Text style={{ color: colors.text }}>{item.score} / {item.max}</Text>
+      </View>)}
+    </Card>)}
+    {selected && <><SectionTitle title="Target calculator" /><Card style={{ gap: 12 }}>
+      <Text style={{ color: colors.text }}>Choose a subject</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {records.map(record => <Pressable key={record.courseId} accessibilityRole="button"
+          accessibilityState={{ selected: selected.courseId === record.courseId }} onPress={() => setSelection(record.courseId)}
+          style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 10, backgroundColor: record.courseId === selected.courseId ? colors.accentSoft : colors.elevated }}>
+          <Text style={{ color: colors.text }}>{courseName(record.courseId)}</Text>
+        </Pressable>)}
+      </View>
+      {[{ label: 'Target percentage', value: target, change: setTarget }, { label: 'Next assessment maximum', value: maximum, change: setMaximum }].map(field =>
+        <View key={field.label} style={{ gap: 4 }}>
+          <Text style={{ color: colors.muted }}>{field.label}</Text>
+          <TextInput accessibilityLabel={field.label} value={field.value} onChangeText={field.change} keyboardType="numeric"
+            style={{ backgroundColor: colors.elevated, color: colors.text, padding: 12, borderRadius: 10, minHeight: 44 }} />
+        </View>)}
+      <Text accessibilityLiveRegion="polite" style={{ color: colors.text }}>
+        {result ? result.achievable ? `Score ${result.needed} / ${future} on the next assessment to finish at or above ${goal}%.`
+          : `A perfect score of ${future} / ${future} would still leave this subject below ${goal}%.`
+          : 'Enter a percentage from 0 to 100 and a positive whole-number maximum.'}
+      </Text>
+    </Card></>}
+  </ScrollView></Screen>;
+}
