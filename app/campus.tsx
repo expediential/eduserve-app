@@ -10,7 +10,7 @@ export default function CampusAccount() {
   const { session, signOut } = useAuth();
   const { colors } = useTheme();
   if (session?.mode !== 'campus') return null;
-  return <Screen><ScrollView contentContainerStyle={[styles.content, { gap: 16 }]}>
+  return <Screen><ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={[styles.content, { gap: 16 }]}>
     <Text accessibilityRole="header" style={{ color: colors.text, fontSize: 32, fontWeight: '800' }}>Campus account</Text>
     <Card>
       <Text style={{ color: colors.positive, fontWeight: '700' }}>University email verified</Text>
