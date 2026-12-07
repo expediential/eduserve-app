@@ -27,6 +27,9 @@ export default function Search() {
       <Text style={{ color: colors.accent }}>Clear search</Text>
     </Pressable>}
     {!!query.trim() && !results.length && <EmptyState title="No matches" detail="Try a course code, weekday or shorter search." />}
+    {!!results.length && <Text accessibilityLiveRegion="polite" style={{ color: colors.muted, marginBottom: 10 }}>
+      {results.length} {results.length === 1 ? 'match' : 'matches'}
+    </Text>}
     {results.map(item => <Card key={item.id} style={{ marginBottom: 10 }}>
       <Badge label={item.kind.toUpperCase()} />
       <ListRow title={item.title} detail={item.detail} onPress={() => router.push(routes[item.kind])} />
