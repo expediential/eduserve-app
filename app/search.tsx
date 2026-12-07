@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { router, type Href } from 'expo-router';
-import { ScrollView, Text, TextInput } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput } from 'react-native';
 import { Badge, Card, EmptyState, ErrorState, ListRow, LoadingState, Screen, styles } from '@/src/ui/components';
 import { searchStudentData, type SearchResult } from '@/src/services/unifiedSearch';
 import { useStudentData } from '@/src/ui/useStudentData';
@@ -23,6 +23,9 @@ export default function Search() {
     <TextInput value={query} onChangeText={setQuery} autoFocus accessibilityLabel="Search student workspace"
       placeholder="Search by course, room, notice or date" placeholderTextColor={colors.muted}
       style={{ minHeight: 52, marginVertical: 16, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }} />
+    {!!query && <Pressable accessibilityRole="button" onPress={() => setQuery('')} style={{ paddingVertical: 12 }}>
+      <Text style={{ color: colors.accent }}>Clear search</Text>
+    </Pressable>}
     {!!query.trim() && !results.length && <EmptyState title="No matches" detail="Try a course code, weekday or shorter search." />}
     {results.map(item => <Card key={item.id} style={{ marginBottom: 10 }}>
       <Badge label={item.kind.toUpperCase()} />
