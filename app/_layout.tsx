@@ -37,6 +37,7 @@ function RootNavigator() {
         <Stack.Screen name="settings" />
         <Stack.Screen name="student-id" />
       </Stack.Protected>
+      <Stack.Screen name="planner" />
     </Stack>
   </StudentSnapshotProvider>;
 }

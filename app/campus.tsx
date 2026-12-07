@@ -1,4 +1,5 @@
 import { Pressable, ScrollView, Text } from 'react-native';
+import { Link } from 'expo-router';
 import { useAuth } from '@/src/services/authProvider';
 import { Card, Screen, styles } from '@/src/ui/components';
 import { PortalButton } from '@/src/ui/PortalButton';
@@ -17,6 +18,7 @@ export default function CampusAccount() {
     </Card>
     <Text style={{ color: colors.muted, lineHeight: 22 }}>View your attendance, marks and fees in EduServe. The portal may ask you to sign in again.</Text>
     <PortalButton />
+    <Link href="/planner" style={{ paddingVertical: 12, color: colors.accent, fontSize: 16, fontWeight: '700' }}>Open student planner</Link>
     <StudyNote key={session.subject} storageKey={'karunya.campus.note.' + session.subject} />
     <Pressable accessibilityRole="button" onPress={signOut} style={{ minHeight: 48, justifyContent: 'center' }}>
       <Text style={{ color: colors.accent, fontSize: 16, fontWeight: '700' }}>Sign out of Karunya One</Text>

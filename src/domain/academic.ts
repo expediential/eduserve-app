@@ -4,12 +4,12 @@ export function attendancePercentage(present: number, total: number) {
   return total === 0 ? 0 : Math.round((present / total) * 1000) / 10;
 }
 
-export function classesCanMiss({ present, total }: Attendance, target: number) {
+export function classesCanMiss({ present, total }: Pick<Attendance, 'present' | 'total'>, target: number) {
   if (total === 0 || target <= 0 || target > 100) return 0;
   return Math.max(0, Math.floor((100 * present - target * total) / target));
 }
 
-export function classesToReach({ present, total }: Attendance, target: number) {
+export function classesToReach({ present, total }: Pick<Attendance, 'present' | 'total'>, target: number) {
   if (target <= 0) return 0;
   if (target > 100) return Infinity;
   if (total === 0) return 1;

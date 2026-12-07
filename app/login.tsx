@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'expo-router';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/src/services/authProvider';
 import { campusSignInAvailable } from '@/src/services/campusAccount';
@@ -27,6 +28,7 @@ export default function LoginScreen() {
         <Text style={[s.subtitle, { color: colors.text }]}>Student records</Text>
         <Text style={[s.body, { color: colors.muted }]}>View your attendance, marks and fees in the official EduServe portal.</Text>
         <PortalButton />
+        <Link href="/planner" style={[s.body, { color: colors.accent, paddingVertical: 12, fontWeight: '700' }]}>Open student planner</Link>
       </View>
     </View>
     <View style={{ gap: 8 }}>
