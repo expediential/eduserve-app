@@ -34,6 +34,7 @@ export function NoticesScreen() {
     {notices.map(notice => <Card key={notice.id} style={{ marginBottom: 12, gap: 8 }}>
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         <Badge label={notice.category} tone={notice.priority === 'high' ? 'danger' : 'neutral'} />
+        {notice.priority === 'high' && <Badge label="High priority" tone="danger" />}
         {notice.pinned && <Badge label="Pinned" />}
       </View>
       <Text style={{ color: colors.text, fontWeight: '800', fontSize: 17 }}>{notice.title}</Text>
