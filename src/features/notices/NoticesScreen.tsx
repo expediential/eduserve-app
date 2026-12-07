@@ -29,7 +29,7 @@ export function NoticesScreen() {
     </ScrollView>
     <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: unread }} onPress={() => setUnread(!unread)}
       style={{ minHeight: 44, justifyContent: 'center', marginBottom: 8 }}>
-      <Text style={{ color: colors.accent }}>{unread ? '☑' : '☐'} Unread only</Text>
+      <Text style={{ color: colors.accent }}>{unread ? '☑' : '☐'} Unread only ({data.notices.filter(item => !item.read).length})</Text>
     </Pressable>
     {notices.map(notice => <Card key={notice.id} style={{ marginBottom: 12, gap: 8 }}>
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
