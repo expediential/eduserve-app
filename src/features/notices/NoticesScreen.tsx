@@ -31,6 +31,10 @@ export function NoticesScreen() {
       style={{ minHeight: 44, justifyContent: 'center', marginBottom: 8 }}>
       <Text style={{ color: colors.accent }}>{unread ? '☑' : '☐'} Unread only ({data.notices.filter(item => !item.read).length})</Text>
     </Pressable>
+    {(query !== '' || category !== 'All' || unread) && <Pressable accessibilityRole="button"
+      onPress={() => { setQuery(''); setCategory('All'); setUnread(false); }} style={{ paddingVertical: 12 }}>
+      <Text style={{ color: colors.accent }}>Clear filters</Text>
+    </Pressable>}
     {notices.map(notice => <Card key={notice.id} style={{ marginBottom: 12, gap: 8 }}>
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         <Badge label={notice.category} tone={notice.priority === 'high' ? 'danger' : 'neutral'} />
