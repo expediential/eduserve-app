@@ -46,6 +46,7 @@ export function StudyNote({ storageKey }: { storageKey: string }) {
       <TextInput accessibilityLabel="Study note" multiline maxLength={280} value={text} editable={editable}
         onChangeText={setText} placeholder="What do you need to remember?" placeholderTextColor={colors.muted}
         style={{ minHeight: 82, padding: 12, borderRadius: 10, textAlignVertical: 'top', color: colors.text, backgroundColor: colors.elevated }} />
+      <Text style={{ color: colors.muted, alignSelf: 'flex-end' }}>{280 - text.length} characters left</Text>
       <Pressable accessibilityRole="button" disabled={!editable || !dirty} onPress={save} style={{ minHeight: 44, justifyContent: 'center' }}>
         <Text accessibilityLiveRegion="polite" style={{ color: dirty ? colors.accent : colors.muted, fontWeight: '700' }}>
           {status === 'loading' ? 'Loading…' : status === 'saving' ? 'Saving…' : status === 'failed' ? 'Save failed · retry' : dirty || !saved ? 'Save note' : 'Saved on this phone'}
