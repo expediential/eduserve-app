@@ -4,6 +4,7 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import * as SecureStore from 'expo-secure-store';
 import { mockStudentData } from '../data/mockStudentProvider';
 import { CampusSession, signInToCampus } from './campusAccount';
+import { signInMessage } from './signInMessage';
 
 type Session = { email: string; mode: 'demo' } | CampusSession;
 type AuthState = {
@@ -45,10 +46,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const identity = await signInToCampus();
       if (identity) setSession(identity);
+      else setError('Sign-in closed before an account was selected. You can try again.');
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : '';
-      setError(message.startsWith('Choose your university') ? message :
-        'Could not verify your campus account. Try again or open the student portal.');
+      setError(signInMessage(cause));
     } finally {
       pending.current = false;
       setBusy(false);
