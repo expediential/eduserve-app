@@ -19,12 +19,15 @@ export default function Exams() {
       if (section === 'Past' && !entries.length) return null;
       return <Fragment key={section}><SectionTitle title={section} />{entries.length === 0 &&
           <EmptyState title="No upcoming exams" detail="Your recorded exam schedule is up to date with this snapshot." />}
-          {entries.map(exam => <Card key={exam.id} style={{ marginBottom: 12, gap: 6 }}>
+          {entries.map(exam => {
+            const course = data.courses.find(item => item.id === exam.courseId);
+            return <Card key={exam.id} style={{ marginBottom: 12, gap: 6 }}>
             <Text style={{ color: colors.accent, fontWeight: '700' }}>{exam.type} · {section === 'Upcoming' ? examCountdown(exam.date) : formatDate(exam.date)}</Text>
-            <Text style={{ color: colors.text, fontSize: 18, fontWeight: '800' }}>{data.courses.find(course => course.id === exam.courseId)?.name ?? exam.courseId}</Text>
+            <Text style={{ color: colors.text, fontSize: 18, fontWeight: '800' }}>{course?.name ?? exam.courseId}</Text>
+            {!!course?.code && <Text selectable style={{ color: colors.muted }}>{course.code}</Text>}
             <Text style={{ color: colors.text }}>{section === 'Upcoming' ? formatDate(exam.date) + ' · ' : ''}{exam.time}</Text>
             <Text style={{ color: colors.muted }}>{exam.venue} · {exam.seat.trim() ? 'Seat ' + exam.seat : 'Seat pending'}</Text>
-          </Card>)}</Fragment>;
+          </Card>; })}</Fragment>;
     })}
   </ScrollView></Screen>;
 }
