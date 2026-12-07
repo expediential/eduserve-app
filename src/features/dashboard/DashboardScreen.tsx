@@ -21,7 +21,7 @@ export function DashboardScreen() {
   const todayClasses = classesOnDay(data.timetable, now.getDay());
   const overall = attendancePercentage(data.attendance.reduce((sum, item) => sum + item.present, 0), data.attendance.reduce((sum, item) => sum + item.total, 0));
   const performance = assessmentPercentage(data.marks.flatMap((item) => item.assessments));
-  const attendanceRisk = [...data.attendance].filter(record => record.total > 0).sort((a, b) => attendancePercentage(a.present, a.total) - attendancePercentage(b.present, b.total))[0];
+  const attendanceRisk = [...data.attendance].filter(record => record.total > 0).sort((a, b) => a.present / a.total - b.present / b.total)[0];
   const riskCourse = data.courses.find((course) => course.id === attendanceRisk?.courseId);
   const nextExam = examSchedule(data.exams).upcoming[0];
   const nextAssignment = [...data.assignments].filter((item) => item.status === 'pending').sort((a, b) => a.due.localeCompare(b.due))[0];
