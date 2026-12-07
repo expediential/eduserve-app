@@ -4,7 +4,7 @@ import { dayName } from '../domain/dates';
 export type SearchResult = { id: string; kind: 'Course' | 'Notice' | 'Exam' | 'Assignment' | 'Event' | 'Class'; title: string; detail: string; score: number };
 
 function normalize(value: string) {
-  return value.trim().toLocaleLowerCase().split(/\s+/).join(' ');
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().split(/\s+/).join(' ');
 }
 
 export function searchStudentData(data: StudentData, query: string): SearchResult[] {
