@@ -21,7 +21,7 @@ export function NoticesScreen() {
     <Text accessibilityRole="header" style={{ color: colors.text, fontSize: 30, fontWeight: '800', marginTop: 20 }}>Notices</Text>
     <TextInput value={query} onChangeText={setQuery} accessibilityLabel="Search notices" placeholder="Search notices"
       placeholderTextColor={colors.muted} style={{ color: colors.text, backgroundColor: colors.elevated, padding: 12, marginTop: 16, borderRadius: 12 }} />
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 12 }}>
+    <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 12 }}>
       {categories.map(item => <Pressable key={item} onPress={() => setCategory(item)} accessibilityRole="button" accessibilityState={{ selected: item === category }}
         style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 12, backgroundColor: item === category ? colors.accentSoft : colors.surface }}>
         <Text style={{ color: colors.text }}>{item}</Text>
