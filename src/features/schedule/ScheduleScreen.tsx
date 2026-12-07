@@ -24,7 +24,7 @@ export function ScheduleScreen() {
         <Text style={{ color: value === day ? colors.accent : colors.text, fontWeight: '700' }}>{dayName(value).slice(0, 3)}</Text>
       </Pressable>)}
     </ScrollView>
-    <SectionTitle title={dayName(day) + (day === today ? ' · Today' : '')} />
+    <SectionTitle title={dayName(day) + (day === today ? ' · Today' : '')} action={day !== today ? 'Today' : undefined} onAction={() => setDay(today)} />
     {entries.length === 0 && <EmptyState title="No classes scheduled" detail="Select another day to see its timetable." />}
     {entries.map(entry => {
       const course = data.courses.find(item => item.id === entry.courseId);
