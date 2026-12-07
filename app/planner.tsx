@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { assessmentPlan, attendancePlan } from '@/src/domain/studentPlanner';
 import { Card, Screen } from '@/src/ui/components';
 import { useTheme } from '@/src/ui/theme';
@@ -45,6 +45,9 @@ export default function Planner() {
       <NumberField label="Classes attended" value={present} change={setPresent} />
       <NumberField label="Classes held" value={total} change={setTotal} />
       <NumberField label="Your target (%)" value={target} change={setTarget} />
+      {(present !== '' || total !== '' || target !== '75') && <Pressable accessibilityRole="button" onPress={() => { setPresent(''); setTotal(''); setTarget('75'); }} style={{paddingVertical:12}}>
+        <Text style={{color:colors.accent}}>Reset attendance</Text>
+      </Pressable>}
       {!!plan && <Text accessibilityLiveRegion="polite" style={[s.result, { color: colors.text }]}>{plan}</Text>}
     </Card>
     <AssessmentPlanner />
