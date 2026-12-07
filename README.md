@@ -14,7 +14,7 @@
 
 ## Sign-in status
 
-Open the fictional student workspace in one tap, or enable device unlock on a supported phone. Device unlock applies after signing out or restarting. The app stores only the lock preference in secure storage.
+Choose **Explore with sample data** to open the fictional student workspace or enable device unlock on a supported phone. Device unlock applies to the sample workspace after signing out or restarting. The campus screen lets each verified account save a study note in secure storage on the device.
 
 The preview APK offers native Google sign-in for Karunya Workspace accounts. It displays the verified email on a dedicated campus account screen. Open the official EduServe student portal from the app to access academic records. An HTTPS FastAPI service can optionally handle server-side token verification. See [campus account setup](backend/README.md).
 
@@ -45,7 +45,7 @@ The export command verifies the production Android JavaScript bundle. A distribu
 npx eas-cli build --platform android --profile preview
 ```
 
-The final cloud build page supplies the signed APK download. Do not rename it to `.aab`; an APK and an AAB are different Android formats.
+Download the APK from the finished build. Run `python scripts/check_android_release.py path/to/app.apk --apksigner path/to/apksigner.jar` to check archive integrity, the configured Google client ID, and the certificate registered for Android sign-in. The verifier uses Android SDK Build Tools and prints the file's SHA-256 for distribution.
 
 ## Optional backend
 
