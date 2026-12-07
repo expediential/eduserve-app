@@ -23,7 +23,7 @@ export default function Exams() {
             <Text style={{ color: colors.accent, fontWeight: '700' }}>{exam.type} · {section === 'Upcoming' ? examCountdown(exam.date) : formatDate(exam.date)}</Text>
             <Text style={{ color: colors.text, fontSize: 18, fontWeight: '800' }}>{data.courses.find(course => course.id === exam.courseId)?.name ?? exam.courseId}</Text>
             <Text style={{ color: colors.text }}>{section === 'Upcoming' ? formatDate(exam.date) + ' · ' : ''}{exam.time}</Text>
-            <Text style={{ color: colors.muted }}>{exam.venue} · Seat {exam.seat}</Text>
+            <Text style={{ color: colors.muted }}>{exam.venue} · {exam.seat.trim() ? 'Seat ' + exam.seat : 'Seat pending'}</Text>
           </Card>)}</Fragment>;
     })}
   </ScrollView></Screen>;
