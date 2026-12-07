@@ -27,6 +27,9 @@ function AssessmentPlanner() {
     <NumberField label="Marks available so far" value={maximum} change={setMaximum} />
     <NumberField label="Upcoming assessment maximum" value={upcoming} change={setUpcoming} />
     <NumberField label="Overall marks target (%)" value={goal} change={setGoal} />
+    {(earned !== '' || maximum !== '' || upcoming !== '' || goal !== '75') && <Pressable accessibilityRole="button" onPress={() => { setEarned(''); setMaximum(''); setUpcoming(''); setGoal('75'); }} style={{paddingVertical:12}}>
+      <Text style={{color:colors.accent}}>Reset assessment</Text>
+    </Pressable>}
     {!!result && <Text accessibilityLiveRegion="polite" style={[s.result, { color: colors.text }]}>{result}</Text>}
   </Card>;
 }
