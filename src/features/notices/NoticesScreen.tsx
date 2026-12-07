@@ -1,2 +1,49 @@
-import React, { useMemo, useState } from 'react'; import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'; import { Badge, Card, Screen, styles } from '@/src/ui/components'; import { useStudentData } from '@/src/ui/useStudentData'; import { useTheme } from '@/src/ui/theme';
-export function NoticesScreen(){const{data,error,loading,reload}=useStudentData();const{colors}=useTheme();const[q,setQ]=useState('');const[filter,setFilter]=useState('All');const notices=useMemo(()=>data?.notices.filter(n=>(filter==='All'||n.category===filter)&&`${n.title} ${n.body}`.toLowerCase().includes(q.toLowerCase()))??[],[data,q,filter]);if(loading)return <Screen/>;if(error||!data)return <Screen><Text style={{color:colors.danger,padding:24}}>Notices couldn’t be refreshed. <Text onPress={()=>void reload()} style={{fontWeight:'800'}}>Try again.</Text></Text></Screen>;return <Screen><ScrollView contentContainerStyle={styles.content}><Text style={[s.title,{color:colors.text}]}>Notices</Text><Text style={{color:colors.muted}}>Important updates, in one reliable place.</Text><TextInput value={q} onChangeText={setQ} placeholder="Search notices" placeholderTextColor={colors.muted} style={[s.search,{color:colors.text,backgroundColor:colors.elevated}]} accessibilityLabel="Search notices"/><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>{['All','Academic','Exams','Events','Fees'].map(f=><Pressable key={f} accessibilityRole="button" onPress={()=>setFilter(f)} style={[s.filter,{backgroundColor:f===filter?colors.accent:colors.surface,borderColor:colors.border}]}><Text style={{color:f===filter?'#FFF':colors.text,fontWeight:'700'}}>{f}</Text></Pressable>)}</ScrollView>{notices.map(n=><Card key={n.id} style={s.notice}><View style={{flexDirection:'row',justifyContent:'space-between',gap:12}}><Badge label={n.category.toUpperCase()} tone={n.priority==='high'?'danger':'neutral'}/>{!n.read&&<View style={[s.dot,{backgroundColor:colors.accent}]}/>}</View><Text style={[s.noticeTitle,{color:colors.text}]}>{n.title}</Text><Text style={{color:colors.muted,lineHeight:20}}>{n.body}</Text><Text style={{color:colors.muted,fontSize:12,marginTop:13}}>{n.timestamp}</Text></Card>)}{notices.length===0&&<Text style={{color:colors.muted,textAlign:'center',marginTop:50}}>You’re all caught up — no notices match that search.</Text>}</ScrollView></Screen>}; const s=StyleSheet.create({title:{fontSize:30,fontWeight:'900',letterSpacing:-.8,paddingTop:19},search:{marginTop:20,paddingHorizontal:15,height:47,borderRadius:13,fontSize:15},filters:{gap:8,paddingVertical:14},filter:{paddingHorizontal:14,paddingVertical:9,borderRadius:20,borderWidth:1},notice:{marginBottom:11},noticeTitle:{fontWeight:'800',fontSize:16,marginTop:13,marginBottom:7},dot:{width:8,height:8,borderRadius:4,marginTop:5}});
+import { useState } from 'react';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Badge, Card, EmptyState, ErrorState, LoadingState, Screen, styles } from '@/src/ui/components';
+import { useStudentData } from '@/src/ui/useStudentData';
+import { useTheme } from '@/src/ui/theme';
+
+export function NoticesScreen() {
+  const { data, error, loading, reload, markNoticeRead } = useStudentData();
+  const { colors } = useTheme();
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('All');
+  const [unread, setUnread] = useState(false);
+  if (loading) return <LoadingState label="Loading notices…" />;
+  if (error || !data) return <ErrorState onRetry={reload} />;
+  const term = query.trim().toLowerCase();
+  const categories = ['All', ...new Set(data.notices.map(notice => notice.category))];
+  const notices = data.notices.filter(notice => (category === 'All' || notice.category === category) &&
+    (!unread || !notice.read) && (notice.title + ' ' + notice.body).toLowerCase().includes(term))
+    .sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
+  return <Screen><ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <Text accessibilityRole="header" style={{ color: colors.text, fontSize: 30, fontWeight: '800', marginTop: 20 }}>Notices</Text>
+    <TextInput value={query} onChangeText={setQuery} accessibilityLabel="Search notices" placeholder="Search notices"
+      placeholderTextColor={colors.muted} style={{ color: colors.text, backgroundColor: colors.elevated, padding: 12, marginTop: 16, borderRadius: 12 }} />
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 12 }}>
+      {categories.map(item => <Pressable key={item} onPress={() => setCategory(item)} accessibilityRole="button" accessibilityState={{ selected: item === category }}
+        style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 12, backgroundColor: item === category ? colors.accentSoft : colors.surface }}>
+        <Text style={{ color: colors.text }}>{item}</Text>
+      </Pressable>)}
+    </ScrollView>
+    <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: unread }} onPress={() => setUnread(!unread)}
+      style={{ minHeight: 44, justifyContent: 'center', marginBottom: 8 }}>
+      <Text style={{ color: colors.accent }}>{unread ? '☑' : '☐'} Unread only</Text>
+    </Pressable>
+    {notices.map(notice => <Card key={notice.id} style={{ marginBottom: 12, gap: 8 }}>
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+        <Badge label={notice.category} tone={notice.priority === 'high' ? 'danger' : 'neutral'} />
+        {notice.pinned && <Badge label="Pinned" />}
+      </View>
+      <Text style={{ color: colors.text, fontWeight: '800', fontSize: 17 }}>{notice.title}</Text>
+      <Text style={{ color: colors.text, lineHeight: 21 }}>{notice.body}</Text>
+      <Text style={{ color: colors.muted }}>{notice.timestamp}</Text>
+      {!notice.read && <Pressable accessibilityRole="button" accessibilityLabel={'Mark ' + notice.title + ' as read'} onPress={() => markNoticeRead(notice.id)}
+        style={{ minHeight: 44, justifyContent: 'center' }}>
+        <Text style={{ color: colors.accent, fontWeight: '700' }}>Mark as read</Text>
+      </Pressable>}
+    </Card>)}
+    {!notices.length && <EmptyState title="No matching notices" detail="Try another category or clear your filters." />}
+  </ScrollView></Screen>;
+}

@@ -1,23 +1,60 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { StudentData } from '@/src/domain/types';
 import { studentService } from '@/src/services/studentService';
+import { useAuth } from '@/src/services/authProvider';
 
-type StudentSnapshotState = { data?: StudentData; error: boolean; loading: boolean; lastUpdated?: string; reload: () => Promise<void> };
-const StudentSnapshotContext = createContext<StudentSnapshotState | null>(null);
+type SnapshotState = {
+  data?: StudentData; error: boolean; loading: boolean; lastUpdated?: string;
+  reload: () => Promise<void>; markNoticeRead: (id: string) => void;
+};
+const StudentSnapshotContext = createContext<SnapshotState | null>(null);
 
 export function StudentSnapshotProvider({ children }: { children: React.ReactNode }) {
-  const [data, setData] = useState<StudentData>();
-  const [lastUpdated, setLastUpdated] = useState<string>();
+  const { session } = useAuth();
+  const enabled = session?.mode === 'demo';
+  const [snapshot, setSnapshot] = useState<Awaited<ReturnType<typeof studentService.getSnapshot>>>();
+  const [read, setRead] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(enabled);
+  const generation = useRef(0);
   const reload = useCallback(async () => {
-    setLoading(true); setError(false);
-    try { const snapshot = await studentService.getSnapshot(); setData(snapshot.data); setLastUpdated(snapshot.lastUpdated); }
-    catch { setError(true); }
-    finally { setLoading(false); }
+    if (!enabled) return;
+    const request = ++generation.current;
+    setLoading(true);
+    setError(false);
+    try {
+      const fresh = await studentService.getSnapshot();
+      if (generation.current === request) setSnapshot(fresh);
+    } catch {
+      if (generation.current === request) setError(true);
+    } finally {
+      if (generation.current === request) setLoading(false);
+    }
+  }, [enabled]);
+
+  const invalidate = useCallback(() => { generation.current++; }, []);
+  useEffect(() => {
+    if (!enabled) {
+      setSnapshot(undefined);
+      setRead(new Set());
+      setError(false);
+      setLoading(false);
+      return;
+    }
+    void reload();
+    return invalidate;
+  }, [enabled, reload, invalidate]);
+
+  const markNoticeRead = useCallback((id: string) => {
+    setRead(previous => previous.has(id) ? previous : new Set(previous).add(id));
   }, []);
-  useEffect(() => { void Promise.resolve().then(reload); }, [reload]);
-  const value = useMemo(() => ({ data, error, loading, lastUpdated, reload }), [data, error, loading, lastUpdated, reload]);
+  const data = useMemo(() => {
+    if (!enabled) return undefined;
+    if (!snapshot || !read.size) return snapshot?.data;
+    return { ...snapshot.data, notices: snapshot.data.notices.map(item => read.has(item.id) ? { ...item, read: true } : item) };
+  }, [snapshot, read, enabled]);
+  const value = useMemo(() => ({ data, error, loading, lastUpdated: snapshot?.lastUpdated, reload, markNoticeRead }),
+    [data, error, loading, snapshot, reload, markNoticeRead]);
   return <StudentSnapshotContext.Provider value={value}>{children}</StudentSnapshotContext.Provider>;
 }
 
