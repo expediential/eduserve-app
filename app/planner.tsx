@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { attendancePlan } from '@/src/domain/studentPlanner';
+import { assessmentPlan, attendancePlan } from '@/src/domain/studentPlanner';
 import { Card, Screen } from '@/src/ui/components';
 import { useTheme } from '@/src/ui/theme';
 
@@ -11,6 +11,24 @@ function NumberField({ label, value, change }: { label: string; value: string; c
     <TextInput accessibilityLabel={label} keyboardType="number-pad" value={value} onChangeText={change}
       style={[s.input, { color: colors.text, backgroundColor: colors.elevated }]} />
   </View>;
+}
+
+function AssessmentPlanner() {
+  const { colors } = useTheme();
+  const [earned, setEarned] = useState('');
+  const [maximum, setMaximum] = useState('');
+  const [upcoming, setUpcoming] = useState('');
+  const [goal, setGoal] = useState('75');
+  const result = assessmentPlan(earned, maximum, upcoming, goal);
+  return <Card style={s.card}>
+    <Text accessibilityRole="header" style={[s.heading, { color: colors.text }]}>Next assessment</Text>
+    <Text style={{ color: colors.muted }}>For courses that add marks across assessments with no separate weights.</Text>
+    <NumberField label="Marks earned so far" value={earned} change={setEarned} />
+    <NumberField label="Marks available so far" value={maximum} change={setMaximum} />
+    <NumberField label="Upcoming assessment maximum" value={upcoming} change={setUpcoming} />
+    <NumberField label="Overall marks target (%)" value={goal} change={setGoal} />
+    {!!result && <Text accessibilityLiveRegion="polite" style={[s.result, { color: colors.text }]}>{result}</Text>}
+  </Card>;
 }
 
 export default function Planner() {
@@ -29,6 +47,7 @@ export default function Planner() {
       <NumberField label="Your target (%)" value={target} change={setTarget} />
       {!!plan && <Text accessibilityLiveRegion="polite" style={[s.result, { color: colors.text }]}>{plan}</Text>}
     </Card>
+    <AssessmentPlanner />
   </ScrollView></Screen>;
 }
 

@@ -1,7 +1,20 @@
-import { classesCanMiss, classesToReach } from './academic';
+import { classesCanMiss, classesToReach, markTarget } from './academic';
 
 function wholeNumber(text: string) {
   return /^\d{1,5}$/.test(text.trim()) ? Number(text.trim()) : NaN;
+}
+
+export function assessmentPlan(earned: string, possible: string, upcoming: string, goal: string) {
+  if ([earned, possible, upcoming, goal].some(value => !value.trim())) return '';
+  const [score, maximum, next, target] = [earned, possible, upcoming, goal].map(wholeNumber);
+  if (![score, maximum, next, target].every(Number.isFinite)) return 'Enter whole numbers up to five digits.';
+  if (score > maximum) return 'Marks earned cannot exceed marks available.';
+  if (next === 0) return 'Enter the maximum marks for your upcoming assessment.';
+  if (target < 1 || target > 100) return 'Choose a target between 1% and 100%.';
+  const result = markTarget(score, maximum, next, target);
+  if (!result.achievable) return `Even full marks would give you ${score + next} out of ${maximum + next}, below your ${target}% target.`;
+  if (result.needed === 0) return `You have already earned enough marks for ${target}% overall.`;
+  return `Aim for at least ${result.needed} out of ${next} on the upcoming assessment to reach ${target}% overall.`;
 }
 
 export function attendancePlan(attended: string, held: string, goal: string) {
