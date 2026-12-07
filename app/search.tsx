@@ -20,7 +20,7 @@ export default function Search() {
   if (error || !data) return <ErrorState onRetry={reload} />;
   return <Screen><ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
     <Text accessibilityRole="header" style={{ color: colors.text, fontSize: 30, fontWeight: '800', marginTop: 20 }}>Search</Text>
-    <TextInput value={query} onChangeText={setQuery} autoFocus accessibilityLabel="Search student workspace"
+    <TextInput value={query} onChangeText={setQuery} autoFocus autoCapitalize="none" autoCorrect={false} returnKeyType="search" accessibilityLabel="Search student workspace"
       placeholder="Search by course, room, notice or date" placeholderTextColor={colors.muted}
       style={{ minHeight: 52, marginVertical: 16, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }} />
     {!!query && <Pressable accessibilityRole="button" onPress={() => setQuery('')} style={{ paddingVertical: 12 }}>
