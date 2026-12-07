@@ -37,7 +37,7 @@ export function DashboardScreen() {
     <SectionTitle title="Academic pulse" action="View attendance" onAction={() => router.push('/attendance')} />
     <Card>{attendanceRisk ? <><View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Badge label={attendanceSignal(attendanceRisk, 75).status} tone={attendanceRisk.present / attendanceRisk.total < 0.75 ? 'danger' : attendanceRisk.present / attendanceRisk.total < 0.8 ? 'warning' : 'good'} /><Text style={{ color: colors.text, fontWeight: '800', flex: 1 }}>{riskCourse?.name ?? attendanceRisk.courseId}</Text></View><Text style={{ color: colors.muted, lineHeight: 20, marginTop: 10 }}>{attendancePercentage(attendanceRisk.present, attendanceRisk.total)}% is the lowest recorded attendance in this snapshot.</Text></> : <Text style={{ color: colors.muted }}>No attendance recorded yet.</Text>}</Card>
     <SectionTitle title="Latest notices" action="All notices" onAction={() => router.push('/(tabs)/notices')} />
-    <Card>{data.notices.slice(0, 2).map((notice) => <ListRow key={notice.id} title={notice.title} detail={notice.timestamp} trailing={!notice.read ? <Badge label="NEW" /> : undefined} />)}</Card>
+    <Card>{!data.notices.length && <Text style={{ color: colors.muted }}>No notices in this snapshot.</Text>}{data.notices.slice(0, 2).map((notice) => <ListRow key={notice.id} title={notice.title} detail={notice.timestamp} trailing={!notice.read ? <Badge label="NEW" /> : undefined} />)}</Card>
     <Text style={{ color: colors.muted, fontSize: 11, textAlign: 'center', marginTop: 22 }}>Demo data · refreshed {lastUpdated ? new Date(lastUpdated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'just now'}</Text>
   </ScrollView></Screen>;
 }
