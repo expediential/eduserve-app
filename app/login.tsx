@@ -17,7 +17,7 @@ export default function LoginScreen() {
     <Text style={[s.brand, { color: colors.accent }]}>Karunya One</Text>
     <View style={s.main}>
       <Text accessibilityRole="header" style={[s.title, { color: colors.text }]}>Campus sign-in</Text>
-      <Text style={[s.body, { color: colors.muted }]}>Use your college Google account to open your campus profile.</Text>
+      <Text style={[s.body, { color: colors.muted }]}>Use your college Google account to open your saved records and study notes.</Text>
       {campusSignInAvailable && <Pressable accessibilityRole="button" accessibilityState={{ disabled, busy }} disabled={disabled}
         onPress={() => void enterCampus()} style={({ pressed }) => [s.primary, { backgroundColor: colors.accent, opacity: pressed || disabled ? 0.75 : 1 }]}>
         {busy && !showDemo && <ActivityIndicator color={foreground} />}
@@ -26,7 +26,7 @@ export default function LoginScreen() {
       {!!error && <Text selectable accessibilityRole="alert" accessibilityLiveRegion="polite" style={[s.body, { color: colors.danger }]}>{error}</Text>}
       <View style={[s.records, { borderColor: colors.border }]}>
         <Text style={[s.subtitle, { color: colors.text }]}>Student records</Text>
-        <Text style={[s.body, { color: colors.muted }]}>View your attendance, marks and fees in the official EduServe portal.</Text>
+        <Text style={[s.body, { color: colors.muted }]}>After signing in, you can import a copy of your EduServe dashboard or fee receipts.</Text>
         <PortalButton />
         <Link href="/planner" style={[s.body, { color: colors.accent, paddingVertical: 12, fontWeight: '700' }]}>Open student planner</Link>
       </View>
