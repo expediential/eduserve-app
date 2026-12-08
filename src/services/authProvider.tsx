@@ -59,7 +59,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let active = true;
     async function restore() {
       try {
-        const enabled = Platform.OS !== 'web' && await SecureStore.getItemAsync(preferenceKey) === 'on';
+        const enabled = __DEV__ && Platform.OS !== 'web' && await SecureStore.getItemAsync(preferenceKey) === 'on';
         if (active) setLocked(enabled);
       } catch {
         if (active) {
@@ -75,7 +75,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   async function enter(enableLock = false) {
-    if (pending.current || !ready) return;
+    if (!__DEV__ || pending.current || !ready) return;
     pending.current = true;
     setBusy(true);
     setError('');

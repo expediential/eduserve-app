@@ -31,7 +31,7 @@ export default function LoginScreen() {
         <Link href="/planner" style={[s.body, { color: colors.accent, paddingVertical: 12, fontWeight: '700' }]}>Open student planner</Link>
       </View>
     </View>
-    <View style={{ gap: 8 }}>
+    {__DEV__ && <View style={{ gap: 8 }}>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: showDemo }} onPress={() => setShowDemo(!showDemo)} style={s.secondary}>
         <Text style={{ color: colors.muted, fontWeight: '600' }}>{showDemo ? 'Hide sample workspace' : 'Explore with sample data'}</Text>
       </Pressable>
@@ -44,7 +44,7 @@ export default function LoginScreen() {
           <Text style={{ color: colors.accent }}>Enable device unlock for demo</Text>
         </Pressable>}
       </View>}
-    </View>
+    </View>}
   </ScrollView></Screen>;
 }
 const s = StyleSheet.create({
