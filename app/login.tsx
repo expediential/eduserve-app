@@ -9,7 +9,7 @@ import { useTheme } from '@/src/ui/theme';
 
 export default function LoginScreen() {
   const { colors, scheme } = useTheme();
-  const { ready, busy, locked, enter, enterCampus, error } = useAuth();
+  const { ready, busy, locked, enter, enterCampus, enterOffline, offlineAvailable, error } = useAuth();
   const [showDemo, setShowDemo] = useState(false);
   const disabled = !ready || busy;
   const foreground = scheme === 'light' ? '#fff' : colors.bg;
@@ -22,6 +22,9 @@ export default function LoginScreen() {
         onPress={() => void enterCampus()} style={({ pressed }) => [s.primary, { backgroundColor: colors.accent, opacity: pressed || disabled ? 0.75 : 1 }]}>
         {busy && !showDemo && <ActivityIndicator color={foreground} />}
         <Text style={[s.buttonText, { color: foreground }]}>Sign in with Google</Text>
+      </Pressable>}
+      {offlineAvailable && <Pressable accessibilityRole="button" disabled={disabled} onPress={() => void enterOffline()} style={s.secondary}>
+        <Text style={{color:colors.accent,fontWeight:'700'}}>Unlock saved records offline</Text>
       </Pressable>}
       {!!error && <Text selectable accessibilityRole="alert" accessibilityLiveRegion="polite" style={[s.body, { color: colors.danger }]}>{error}</Text>}
       <View style={[s.records, { borderColor: colors.border }]}>

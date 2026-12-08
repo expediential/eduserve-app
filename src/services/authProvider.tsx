@@ -6,7 +6,9 @@ import { mockStudentData } from '../data/mockStudentProvider';
 import { CampusSession, signInToCampus } from './campusAccount';
 import { signInMessage } from './signInMessage';
 
-type Session = { email: string; mode: 'demo' } | CampusSession;
+import { hasOfflineAccount, openOfflineAccount, type OfflineSession } from './offlineAccount';
+
+type Session = { email: string; mode: 'demo' } | CampusSession | OfflineSession;
 type AuthState = {
   session: Session | null;
   ready: boolean;
@@ -15,6 +17,9 @@ type AuthState = {
   error: string;
   enter: (enableLock?: boolean) => Promise<void>;
   enterCampus: () => Promise<void>;
+  enterOffline: () => Promise<void>;
+  offlineAvailable: boolean;
+  refreshOffline: () => Promise<void>;
   signOut: () => void;
 };
 const Context = createContext<AuthState | null>(null);
@@ -26,17 +31,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [locked, setLocked] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [offlineAvailable,setOfflineAvailable] = useState(false);
+  async function refreshOffline() {
+    setOfflineAvailable(await hasOfflineAccount().catch(() => false));
+  }
+  useEffect(() => { void refreshOffline(); }, []);
   const pending = useRef(false);
 
   useEffect(() => {
-    if (session?.mode !== 'campus') return;
+    if (!session || session.mode === 'demo') return;
     function expire() {
-      setSession(current => current?.mode === 'campus' && current.expiresAt <= Date.now() ? null : current);
+      setSession(current => current && current.mode !== 'demo' && current.expiresAt <= Date.now() ? null : current);
     }
     const timer = setTimeout(expire, Math.max(0, session.expiresAt - Date.now()));
     const subscription = AppState.addEventListener('change', state => { if (state === 'active') expire(); });
     return () => { clearTimeout(timer); subscription.remove(); };
   }, [session]);
+
+  async function enterOffline() {
+    if (!ready || pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    setError('');
+    try { setSession(await openOfflineAccount()); }
+    catch { setError('Offline unlock did not finish. Try again or sign in with Google.'); }
+    finally { pending.current = false; setBusy(false); }
+  }
 
   async function enterCampus() {
     if (!ready || pending.current) return;
@@ -104,7 +124,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  return <Context.Provider value={{ session, ready, locked, busy, error, enter, enterCampus, signOut: () => setSession(null) }}>
+  return <Context.Provider value={{ session, ready, locked, busy, error, enter, enterCampus, enterOffline, offlineAvailable, refreshOffline, signOut: () => setSession(null) }}>
     {children}
   </Context.Provider>;
 }

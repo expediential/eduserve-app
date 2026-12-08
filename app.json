@@ -2,7 +2,7 @@
   "expo": {
     "name": "Karunya One",
     "slug": "karunya-one",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "scheme": "karunyaone",
@@ -14,8 +14,8 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store",
-      ["expo-local-authentication", { "faceIDPermission": "Use Face ID to unlock your Karunya One demo workspace." }]
+      ["expo-secure-store", { "faceIDPermission": "Unlock your saved campus records with Face ID." }],
+      ["expo-local-authentication", { "faceIDPermission": "Use Face ID to unlock your saved campus workspace." }]
     ],
     "experiments": {
       "typedRoutes": true

@@ -19,7 +19,7 @@ function RootNavigator() {
       contentStyle: { backgroundColor: colors.bg },
     })}>
       <Stack.Protected guard={!session}><Stack.Screen name="login" /></Stack.Protected>
-      <Stack.Protected guard={session?.mode === 'campus'}><Stack.Screen name="campus" /></Stack.Protected>
+      <Stack.Protected guard={session?.mode === 'campus' || session?.mode === 'offline'}><Stack.Screen name="campus" /></Stack.Protected>
       <Stack.Protected guard={session?.mode === 'demo'}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="assistant" />

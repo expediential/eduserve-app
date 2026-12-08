@@ -28,7 +28,7 @@ function RecordDetails({record}: {record: PortalImport}) {
   </View>)}</View>;
 }
 
-export function CampusRecords({subject,email}: {subject: string; email: string}) {
+export function CampusRecords({subject,email,readOnly}: {subject: string; email: string; readOnly: boolean}) {
   const {colors} = useTheme();
   const [saved,setSaved] = useState<SavedImport[]>([]);
   const [input,setInput] = useState('');
@@ -66,7 +66,8 @@ export function CampusRecords({subject,email}: {subject: string; email: string})
     </Card>)}
     <Card style={{gap:8}}>
       {!ready && !error && <Text style={{color:colors.muted}}>Loading saved records…</Text>}
-      {ready && !editing && <>
+      {ready && readOnly && <Text style={{color:colors.muted}}>{saved.length ? 'Viewing copies saved on this phone.' : 'No records saved yet. Sign in online to import them.'}</Text>}
+      {ready && !readOnly && !editing && <>
         <Text style={{color:colors.muted}}>Keep a copy of your EduServe dashboard or fee receipts on this phone. Import again when your records change.</Text>
         <Action label="Import from EduServe" onPress={()=>{setEditing(true);setError('');}}/>
       </>}
@@ -88,7 +89,7 @@ export function CampusRecords({subject,email}: {subject: string; email: string})
       </>}
       {!!error && <Text accessibilityRole="alert" style={{color:colors.danger}}>{error}</Text>}
       {!ready && !!error && <Action label="Retry" onPress={()=>void reload()}/>}
-      {!editing && saved.length > 0 && <Action label="Remove saved records" disabled={busy} onPress={()=>Alert.alert('Remove imported records?', 'This clears the copies saved for this account on this phone.',[
+      {!readOnly && !editing && saved.length > 0 && <Action label="Remove saved records" disabled={busy} onPress={()=>Alert.alert('Remove imported records?', 'This clears the copies saved for this account on this phone.',[
         {text:'Cancel',style:'cancel'},{text:'Remove',style:'destructive',onPress:()=>void persist()},
       ])}/>}
     </Card>
