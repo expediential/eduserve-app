@@ -12,11 +12,13 @@
 - Typed mock provider, FastAPI API boundary, and test coverage for key calculations
 - Light/dark/system-aware design tokens and accessible native pressable controls
 
-## Sign-in status
+## Campus accounts and offline records
 
-Choose **Explore with sample data** to open the fictional student workspace or enable device unlock on a supported phone. Device unlock applies to the sample workspace after signing out or restarting. The campus screen lets each verified account save a study note in secure storage on the device.
+Sign in with a Karunya Google account and choose **My records → Import from EduServe**. Copy the dashboard values with their labels (class attendance, assembly attendance and arrears) or the payment history table including its headings. Preview the values before saving. A new import replaces the previous copy of the same kind for that account. Each section shows its import time.
 
-The preview APK offers native Google sign-in for Karunya Workspace accounts. It displays the verified email on a dedicated campus account screen. Open the official EduServe student portal from the app to access academic records. An HTTPS FastAPI service can optionally handle server-side token verification. See [campus account setup](backend/README.md).
+Records are saved in the local SQLite database under the signed-in account. **Offline access → Enable for this account** links the account to this phone's biometrics. After signing out or restarting, choose **Unlock saved records offline** to view the saved copies. Sign in online to import or remove data. Edits in EduServe appear after another import.
+
+An HTTPS FastAPI service can optionally verify Google identity. Automatic EduServe record refresh requires a university-supported data connection. The sample workspace is available in development builds. [Campus account setup](backend/README.md)
 
 ## Run the mobile app
 
@@ -56,13 +58,13 @@ python -m venv .venv
 .venv\Scripts\uvicorn app.main:app --reload
 ```
 
-Set `EXPO_PUBLIC_API_BASE_URL` using `.env.example` when connecting the mobile service to a local or deployed authorized backend. The mobile app currently uses local mock data by design.
+Set `EXPO_PUBLIC_API_BASE_URL` using `.env.example` when connecting the mobile service to a local or deployed authorized backend. The campus records workspace reads locally imported records.
 
 ## Data and integration boundary
 
 `src/domain/types.ts` defines `StudentDataProvider`; `src/data/mockStudentProvider.ts` is the active implementation. Future authorized EduServe work belongs behind this interface and `backend/app/provider.py`. Read [the integration policy](docs/eduserve-integration.md) before adding it.
 
-The app uses a single in-memory student snapshot for all screens, so Home, attendance, marks, timetable, calendar, search, and the deterministic Academic Guide always refer to the same fictional James Martin record. The visible “demo data” freshness label is deliberately not a live-sync claim.
+The development sample workspace uses a single in-memory student snapshot for all screens, so Home, attendance, marks, timetable, calendar, search, and the deterministic Academic Guide always refer to the same fictional James Martin record. The visible “demo data” freshness label is deliberately not a live-sync claim.
 
 ## Limitations
 

@@ -1,3 +1,4 @@
+import { enableOfflineAccount, openOfflineAccount } from '../src/services/offlineAccount';
 import { beforeEach, expect, it, vi } from 'vitest';
 const secure = vi.hoisted(() => ({
   getItemAsync: vi.fn(), setItemAsync: vi.fn(), deleteItemAsync: vi.fn(),
@@ -5,7 +6,6 @@ const secure = vi.hoisted(() => ({
 }));
 vi.mock('expo-secure-store', () => secure);
 vi.mock('react-native', () => ({ Platform: { OS: 'android' } }));
-import { enableOfflineAccount, openOfflineAccount } from '../src/services/offlineAccount';
 
 beforeEach(() => vi.resetAllMocks());
 it('requires protected storage before enabling offline access', async () => {
