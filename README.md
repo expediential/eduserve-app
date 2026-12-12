@@ -1,4 +1,4 @@
-# KARUNYA ONE
+# KARUNYA ONE - 
 
 **Everything Karunya. One place.** A native, Android-first student companion built with React Native, Expo, TypeScript, and Expo Router. It is an independent development application, not an official university service.
 
